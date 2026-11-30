@@ -1,0 +1,23 @@
+body {
+  background-color: #f6f7f9;
+}
+
+.so-tien {
+  font-variant-numeric: tabular-nums;
+}
+
+/* NFR06: dùng được từ độ rộng 360 px */
+@media (max-width: 400px) {
+  .display-6 {
+    font-size: 1.6rem;
+  }
+}
+
+@media print {
+  nav, footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

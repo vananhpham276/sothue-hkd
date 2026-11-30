@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+{% if user.la_quan_tri %}
+  <h1 class="h3">Xin chào, quản trị viên</h1>
+  <p>Quản lý tài khoản chủ hộ và bảng tham số thuế trong <a href="{% url 'admin:index' %}">trang quản trị</a>.</p>
+{% elif not ho %}
+  <h1 class="h3">Chưa có hồ sơ hộ kinh doanh</h1>
+  <p class="text-muted">Chủ hộ cần thiết lập hồ sơ hộ (thông tin, ngành nghề, địa điểm) trước khi ghi nhận doanh thu.</p>
+{% else %}
+  <h1 class="h3 mb-1">{{ ho.ten }}</h1>
+  <p class="text-muted">MST {{ ho.ma_so_thue }} · {{ ho.dia_chi_tru_so }}</p>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-8">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 text-muted">Doanh thu lũy kế năm {{ nam }}</h2>
+          <p class="display-6 mb-3 so-tien">{{ luy_ke|floatformat:"0g" }} đ</p>
+          {% if phan_tram is not None %}
+          <div class="progress" role="progressbar" aria-label="Doanh thu so với ngưỡng 03 tỷ"
+               aria-valuenow="{{ phan_tram }}" aria-valuemin="0" aria-valuemax="100" style="height: 1.25rem">
+            <div class="progress-bar {% if luy_ke > nguong_3 %}bg-danger{% elif luy_ke > nguong_1 %}bg-warning{% endif %}"
+                 style="width: {{ phan_tram }}%">{{ phan_tram }}%</div>
+          </div>
+          <p class="small text-muted mt-2 mb-0">
+            Ngưỡng chịu thuế {{ nguong_1|floatformat:"0g" }} đ · Giới hạn Nhóm 2 {{ nguong_3|floatformat:"0g" }} đ
+          </p>
+          {% else %}
+          <p class="text-warning small">Chưa có tham số ngưỡng doanh thu. Đề nghị quản trị viên chạy khởi tạo dữ liệu.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6 text-muted">Thông báo chưa đọc</h2>
+          {% for tb in thong_bao %}
+            <div class="border-start border-3 border-warning ps-2 mb-2">
+              <div class="fw-semibold">{{ tb.tieu_de }}</div>
+              {% if tb.han %}<div class="small text-muted">Hạn: {{ tb.han|date:"d/m/Y" }}</div>{% endif %}
+            </div>
+          {% empty %}
+            <p class="text-muted small mb-0">Không có thông báo mới.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+    <div class="card shadow-sm mt-5">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Đăng nhập</h1>
+        <p class="text-muted small mb-4">Hệ thống quản lý doanh thu và nghĩa vụ thuế hộ kinh doanh Nhóm 2</p>
+        {% if form.errors %}
+        <div class="alert alert-danger py-2">Tên đăng nhập hoặc mật khẩu không đúng.</div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="id_username">Tên đăng nhập</label>
+            <input class="form-control" type="text" name="username" id="id_username" autofocus required
+                   autocomplete="username" value="{{ form.username.value|default:'' }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_password">Mật khẩu</label>
+            <input class="form-control" type="password" name="password" id="id_password" required
+                   autocomplete="current-password">
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button class="btn btn-primary w-100" type="submit">Đăng nhập</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
