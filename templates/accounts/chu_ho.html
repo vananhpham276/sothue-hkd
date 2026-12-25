@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Tài khoản chủ hộ{% endblock %}
+{% block content %}<h1 class="h3 mb-3">Tài khoản chủ hộ kinh doanh</h1><div class="row g-3">
+<div class="col-12 col-lg-8"><div class="card card-body table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Hộ kinh doanh</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+{% for u in ds %}<tr><td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td>{{ u.ho_kinh_doanh|default:"Chưa thiết lập" }}</td><td>{% if u.is_active %}<span class="badge bg-success">Hoạt động</span>{% else %}<span class="badge bg-secondary">Đã khóa</span>{% endif %}</td>
+<td class="text-end"><form method="post" action="{% url 'chu-ho-khoa' u.pk %}" data-hoi="{% if u.is_active %}Khóa{% else %}Mở khóa{% endif %} tài khoản {{ u.username }}?">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">{% if u.is_active %}Khóa{% else %}Mở khóa{% endif %}</button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="text-muted">Chưa có tài khoản chủ hộ.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="col-12 col-lg-4"><form method="post" class="card card-body" novalidate>{% csrf_token %}<h2 class="h5">Cấp tài khoản mới</h2>{% include "_form.html" %}<div><button class="btn btn-primary">Cấp tài khoản</button></div></form></div></div>{% endblock %}

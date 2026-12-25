@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load hienthi %}{% block title %}Báo cáo{% endblock %}
+{% block content %}<div class="d-flex flex-wrap gap-2 align-items-center mb-3"><h1 class="h3 mb-0">Báo cáo kinh doanh và thuế năm {{ nam }}</h1>{% include "_nam.html" %}</div>
+<div class="row g-3"><div class="col-12 col-lg-7"><div class="card card-body h-100"><h2 class="h6">Doanh thu theo tháng (triệu đồng)</h2><div class="khung-bieu-do"><canvas id="bd-thang" role="img" aria-label="Biểu đồ cột doanh thu theo tháng"></canvas></div></div></div>
+<div class="col-12 col-lg-5"><div class="card card-body h-100"><h2 class="h6">Thuế phải nộp và đã nộp theo quý (triệu đồng)</h2><div class="khung-bieu-do"><canvas id="bd-thue" role="img" aria-label="Biểu đồ cột thuế phải nộp và đã nộp theo quý"></canvas></div></div></div>
+<div class="col-12"><div class="card card-body table-responsive"><h2 class="h6">Theo quý</h2><table class="table table-sm so-tien mb-0"><thead><tr><th>Quý</th><th class="text-end">Doanh thu</th><th class="text-end">Thuế phải nộp</th><th class="text-end">Đã nộp</th></tr></thead><tbody>{% for q in quy %}<tr><td>Quý {{ q.quy }}</td><td class="text-end">{{ q.doanh_thu|tien }}</td><td class="text-end">{{ q.phai_nop|tien }}</td><td class="text-end">{{ q.da_nop|tien }}</td></tr>{% endfor %}</tbody><tfoot><tr class="fw-bold"><td>Cả năm</td><td class="text-end">{{ tong.doanh_thu|tien }}</td><td class="text-end">{{ tong.phai_nop|tien }}</td><td class="text-end">{{ tong.da_nop|tien }}</td></tr></tfoot></table></div></div>
+<div class="col-12 col-lg-6"><div class="card card-body table-responsive"><h2 class="h6">Theo ngành nghề</h2><table class="table table-sm so-tien mb-0"><thead><tr><th>Ngành</th><th class="text-end">Doanh thu</th><th class="text-end">Thuế phải nộp</th></tr></thead><tbody>{% for h in theo_nganh %}<tr><td>{{ h.ten }}</td><td class="text-end">{{ h.t|tien }}</td><td class="text-end">{{ h.thue|tien }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">Chưa có dữ liệu.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="col-12 col-lg-6"><div class="card card-body table-responsive"><h2 class="h6">Theo địa điểm</h2><table class="table table-sm so-tien mb-0"><thead><tr><th>Địa điểm</th><th class="text-end">Doanh thu</th><th class="text-end">Thuế phải nộp</th></tr></thead><tbody>{% for h in theo_dd %}<tr><td>{{ h.ten }}</td><td class="text-end">{{ h.t|tien }}</td><td class="text-end">{{ h.thue|tien }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">Chưa có dữ liệu.</td></tr>{% endfor %}</tbody></table></div></div></div>{% endblock %}
+{% block scripts %}{{ bieu_do|json_script:"du-lieu" }}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (!window.Chart) return;
+  var d = JSON.parse(document.getElementById('du-lieu').textContent);
+  var trieu = function (a) { return a.map(function (x) { return x / 1e6; }); };
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.color = '#636a6e';
+  var chung = { responsive: true, maintainAspectRatio: false, locale: 'vi-VN', scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } };
+  new Chart('bd-thang', { type: 'bar', data: { labels: d.thang.map(function (_, i) { return 'T' + (i + 1); }), datasets: [{ label: 'Doanh thu', data: trieu(d.thang), backgroundColor: '#2f7a62', borderRadius: 5 }] }, options: Object.assign({ plugins: { legend: { display: false } } }, chung) });
+  new Chart('bd-thue', { type: 'bar', data: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], datasets: [{ label: 'Phải nộp', data: trieu(d.phai_nop), backgroundColor: '#f0c44c', borderRadius: 5 }, { label: 'Đã nộp', data: trieu(d.da_nop), backgroundColor: '#2f7a62', borderRadius: 5 }] }, options: chung });
+})();
+</script>{% endblock %}

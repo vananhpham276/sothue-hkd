@@ -57,6 +57,12 @@ class KetQuaThue(models.Model):
     phien_ban = models.PositiveSmallIntegerField("lần tính", default=1)
     trang_thai = models.CharField("trạng thái", max_length=20, choices=TrangThai.choices)
 
+    co_nghia_vu = models.BooleanField("phát sinh nghĩa vụ khai thuế", default=True)
+    tinh_tu_ngay = models.DateField(
+        "tính trên doanh thu từ ngày", null=True, blank=True,
+        help_text="Ngày đầu quý; hoặc 01/01 nếu đây là quý đầu tiên doanh thu lũy kế vượt ngưỡng (UC13-2b).",
+    )
+    vuot_nhom_2 = models.BooleanField("lũy kế vượt 03 tỷ", default=False)
     tong_doanh_thu = models.DecimalField("tổng doanh thu quý", **TIEN)
     doanh_thu_san_khau_tru = models.DecimalField("doanh thu sàn đã khấu trừ", **TIEN)
     doanh_thu_luy_ke_nam = models.DecimalField("doanh thu lũy kế từ đầu năm", **TIEN)
@@ -66,6 +72,8 @@ class KetQuaThue(models.Model):
     thue_tncn = models.DecimalField("thuế TNCN phải nộp", **TIEN)
     thue_gtgt_san_khau_tru = models.DecimalField("thuế GTGT sàn đã khấu trừ", **TIEN)
     thue_tncn_san_khau_tru = models.DecimalField("thuế TNCN sàn đã khấu trừ", **TIEN)
+
+    tncn_nop_thua = models.DecimalField("thuế TNCN sàn khấu trừ vượt số phát sinh", **TIEN)
 
     tham_so_ap_dung = models.JSONField(
         "tham số đã áp dụng", default=dict, encoder=DjangoJSONEncoder,
@@ -105,7 +113,9 @@ class ChiTietKetQua(models.Model):
     muc_tru_phan_bo = models.DecimalField("mức trừ phân bổ", **TIEN)
     doanh_thu_tinh_tncn = models.DecimalField("doanh thu tính thuế TNCN", **TIEN)
     thue_suat_tncn = models.DecimalField("thuế suất TNCN", **TY_LE)
-    thue_tncn = models.DecimalField("thuế TNCN", **TIEN)
+    tncn_phat_sinh = models.DecimalField("thuế TNCN phát sinh", **TIEN)
+    tncn_san_khau_tru = models.DecimalField("thuế TNCN sàn đã khấu trừ", **TIEN)
+    thue_tncn = models.DecimalField("thuế TNCN tự nộp", **TIEN)
 
     class Meta:
         verbose_name = "chi tiết kết quả"

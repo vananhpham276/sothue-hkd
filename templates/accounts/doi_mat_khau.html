@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Đổi mật khẩu{% endblock %}
+{% block content %}<div class="row"><div class="col-12 col-lg-6"><h1 class="h3 mb-3">Đổi mật khẩu</h1>
+<form method="post" class="card card-body form-tho">{% csrf_token %}{% include "_form.html" %}<div><button class="btn btn-primary">Đổi mật khẩu</button></div></form></div></div>{% endblock %}

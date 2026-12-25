@@ -1,11 +1,14 @@
 """Phân quyền theo vai trò (FR01) và tách dữ liệu theo hộ (NFR03).
 
-Quy ước cho mọi view nghiệp vụ ở các tuần sau:
+Quy ước cho mọi view nghiệp vụ:
 - Kế thừa HoKinhDoanhMixin (hoặc ChuHoMixin) và luôn lọc truy vấn theo `self.ho`.
 - Không bao giờ lấy mã hộ từ URL hay form.
+- Người ghi sổ bị giới hạn địa điểm: lọc thêm theo `self.gioi_han` (UC05).
 """
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect
 
 from .models import NguoiDung
 
@@ -30,11 +33,17 @@ class HoKinhDoanhMixin(VaiTroMixin):
     can_ho = True  # đặt False cho trang chủ hộ dùng trước khi có hồ sơ hộ
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            self.ho = request.user.ho_kinh_doanh
-            if self.can_ho and self.ho is None and request.user.vai_tro in self.vai_tro_cho_phep:
-                raise PermissionDenied("Tài khoản chưa gắn với hộ kinh doanh. Chủ hộ cần thiết lập hồ sơ hộ trước.")
+        user = request.user
+        if user.is_authenticated and user.vai_tro in self.vai_tro_cho_phep:
+            self.ho = user.ho_kinh_doanh
+            self.gioi_han = user.dia_diem_gioi_han()
+            if self.can_ho and self.ho is None:
+                messages.info(request, "Hãy thiết lập hồ sơ hộ kinh doanh trước.")
+                return redirect("ho-so")
         return super().dispatch(request, *args, **kwargs)
+
+    def loc_dia_diem(self, qs, truong="dia_diem_id"):
+        return qs if self.gioi_han is None else qs.filter(**{f"{truong}__in": self.gioi_han})
 
 
 class ChuHoMixin(HoKinhDoanhMixin):

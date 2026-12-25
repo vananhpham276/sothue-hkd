@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Phương pháp tính thuế{% endblock %}
+{% block content %}<div class="d-flex flex-wrap gap-2 align-items-center mb-3"><h1 class="h3 mb-0">Phương pháp tính thuế TNCN năm {{ nam }}</h1>
+<div class="btn-group btn-group-sm">{% if nam_truoc >= 2026 %}<a class="btn btn-outline-secondary" href="{% url 'phuong-phap' nam_truoc %}">‹ {{ nam_truoc }}</a>{% endif %}<a class="btn btn-outline-secondary" href="{% url 'phuong-phap' nam_sau %}">{{ nam_sau }} ›</a></div></div>
+<div class="row g-3"><div class="col-12 col-lg-7"><div class="card card-body">
+{% if da_chot %}<div class="alert alert-info">Năm {{ nam }} đã có kỳ được chốt nên không đổi được phương pháp.</div><p class="mb-0"><strong>{{ hien_tai.get_phuong_phap_display }}</strong><br>Khai thuế từ quý 1: {{ hien_tai.tren_nguong_tu_dau_nam|yesno:"Có,Không (chỉ từ quý vượt 01 tỷ)" }}</p>
+{% else %}<div class="alert alert-info">{{ giai_thich }}</div>{% if not hien_tai %}<div class="alert alert-warning">Chưa lưu phương pháp cho năm {{ nam }}.</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}{% include "_form.html" %}<p class="small text-muted">Phương pháp thu nhập tính thuế phải ổn định 02 năm liên tục, và phần tính toán chưa được hỗ trợ trong phiên bản hiện tại.</p><button class="btn btn-primary">Lưu</button></form>{% endif %}
+</div></div><div class="col-12 col-lg-5"><div class="card card-body"><h2 class="h5">Đã đăng ký</h2><ul class="mb-0">{% for p in lich_su %}<li>{{ p.nam }}: {{ p.get_phuong_phap_display }}</li>{% empty %}<li class="text-muted">Chưa có.</li>{% endfor %}</ul></div></div></div>{% endblock %}

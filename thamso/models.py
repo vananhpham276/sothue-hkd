@@ -58,6 +58,10 @@ class PhienBanThamSo(models.Model):
     hieu_luc_tu = models.DateField("hiệu lực từ")
     hieu_luc_den = models.DateField("hiệu lực đến", null=True, blank=True, help_text="Để trống nếu chưa xác định.")
     can_cu = models.TextField("căn cứ pháp lý", help_text="Số hiệu văn bản, điểm, khoản, Điều.")
+    da_dong_phien_ban_truoc = models.BooleanField(
+        default=False, editable=False,
+        help_text="Khi lưu đã tự đặt ngày kết thúc cho phiên bản trước; dùng để khôi phục khi thu hồi.",
+    )
     nguoi_tao = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="người tạo"
     )
@@ -109,6 +113,7 @@ class PhienBanThamSo(models.Model):
             if truoc:
                 truoc.hieu_luc_den = self.hieu_luc_tu - timedelta(days=1)
                 truoc.save(update_fields=["hieu_luc_den"])
+                self.da_dong_phien_ban_truoc = True
             super().save(*args, **kwargs)
 
 

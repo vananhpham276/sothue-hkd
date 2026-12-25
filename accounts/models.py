@@ -27,11 +27,22 @@ class NguoiDung(AbstractUser):
         verbose_name="hộ kinh doanh",
         help_text="Chủ hộ: để trống cho đến khi tự thiết lập hồ sơ hộ. Người ghi sổ: bắt buộc.",
     )
+    dia_diem_duoc_phep = models.ManyToManyField(
+        "hokd.DiaDiem",
+        blank=True,
+        related_name="nguoi_ghi_so",
+        verbose_name="địa điểm được phép ghi sổ",
+        help_text="Giới hạn quyền của Người ghi sổ (UC05). Không chọn địa điểm nào = được ghi mọi địa điểm.",
+    )
     so_dien_thoai = models.CharField("số điện thoại", max_length=15, blank=True)
 
     class Meta:
         verbose_name = "người dùng"
         verbose_name_plural = "người dùng"
+
+    def get_full_name(self):
+        """Họ trước, tên sau theo cách viết tiếng Việt."""
+        return f"{self.last_name} {self.first_name}".strip()
 
     @property
     def la_quan_tri(self):
@@ -45,6 +56,12 @@ class NguoiDung(AbstractUser):
     def la_nguoi_ghi_so(self):
         """Đúng với cả Chủ hộ do quan hệ kế thừa."""
         return self.vai_tro in (self.VaiTro.NGUOI_GHI_SO, self.VaiTro.CHU_HO)
+
+    def dia_diem_gioi_han(self):
+        """Danh sách mã địa điểm được phép, hoặc None nếu không bị giới hạn (UC05)."""
+        if self.vai_tro != self.VaiTro.NGUOI_GHI_SO:
+            return None
+        return list(self.dia_diem_duoc_phep.values_list("pk", flat=True)) or None
 
     def clean(self):
         super().clean()

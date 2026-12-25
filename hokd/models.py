@@ -63,6 +63,10 @@ class HoKinhDoanh(models.Model):
     trang_thai = models.CharField(
         "trạng thái", max_length=20, choices=TrangThai.choices, default=TrangThai.HOAT_DONG
     )
+    ngay_dang_ky_hddt = models.DateField(
+        "ngày đăng ký hóa đơn điện tử", null=True, blank=True,
+        help_text="Để trống nếu chưa đăng ký; hệ thống sẽ nhắc hạn khi doanh thu vượt ngưỡng (R23).",
+    )
     ngay_tao = models.DateTimeField("ngày tạo", auto_now_add=True)
 
     class Meta:
@@ -130,7 +134,27 @@ class DiaDiem(models.Model):
     def __str__(self):
         return self.ten
 
+    def hoat_dong_ngay(self, ngay):
+        """Địa điểm có hoạt động vào `ngay` không (UC08 bước 4, R22)."""
+        if self.trang_thai == self.TrangThai.CHAM_DUT:
+            return False
+        if self.trang_thai == self.TrangThai.TAM_NGUNG:
+            tu, den = self.tam_ngung_tu, self.tam_ngung_den
+            return bool((tu and ngay < tu) or (den and ngay > den))
+        return True
+
+    def tam_ngung_tron(self, dau, cuoi):
+        """Tạm ngừng (hoặc đã chấm dứt) trọn khoảng [dau, cuoi]: không phải khai quý đó (R22)."""
+        if self.trang_thai == self.TrangThai.CHAM_DUT:
+            return True
+        if self.trang_thai != self.TrangThai.TAM_NGUNG:
+            return False
+        tu, den = self.tam_ngung_tu, self.tam_ngung_den
+        return (tu is None or tu <= dau) and (den is None or den >= cuoi)
+
     def clean(self):
+        if self.trang_thai == self.TrangThai.TAM_NGUNG and not self.tam_ngung_tu:
+            raise ValidationError({"tam_ngung_tu": "Phải nhập ngày bắt đầu tạm ngừng."})
         if self.tam_ngung_tu and self.tam_ngung_den and self.tam_ngung_den < self.tam_ngung_tu:
             raise ValidationError({"tam_ngung_den": "Ngày kết thúc tạm ngừng phải sau ngày bắt đầu."})
 
@@ -149,6 +173,11 @@ class PhuongPhapNam(models.Model):
         "năm tính thuế", validators=[MinValueValidator(2026), MaxValueValidator(2100)]
     )
     phuong_phap = models.CharField("phương pháp", max_length=30, choices=PhuongPhap.choices)
+    tren_nguong_tu_dau_nam = models.BooleanField(
+        "tự xác định doanh thu năm trên 01 tỷ đồng",
+        default=True,
+        help_text="Có: khai thuế từ quý 1. Không: chỉ khai từ quý có doanh thu lũy kế vượt 01 tỷ đồng (R03).",
+    )
     nguoi_chon = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, verbose_name="người chọn"
     )

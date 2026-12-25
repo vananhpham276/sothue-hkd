@@ -82,22 +82,29 @@ class GiaoDich(models.Model):
             loi["nganh"] = "Ngành nghề không thuộc hộ kinh doanh này."
         if self.nganh_id and not self.nganh.dang_hoat_dong:
             loi["nganh"] = "Ngành nghề đã ngừng hoạt động."
-        if self.dia_diem_id and self.dia_diem.trang_thai == self.dia_diem.TrangThai.CHAM_DUT:
-            loi["dia_diem"] = "Địa điểm đã chấm dứt hoạt động."
+        if self.dia_diem_id and self.ngay_phat_sinh and not self.dia_diem.hoat_dong_ngay(self.ngay_phat_sinh):
+            loi["dia_diem"] = "Địa điểm đã chấm dứt hoặc đang tạm ngừng vào ngày phát sinh."
         if not self.la_san_khau_tru and (self.thue_gtgt_san_khau_tru or self.thue_tncn_san_khau_tru):
             loi["kenh_ban"] = "Chỉ giao dịch qua sàn TMĐT mới có thuế sàn đã khấu trừ."
         if self.da_huy and not self.ly_do_huy.strip():
             loi["ly_do_huy"] = "Phải nhập lý do khi hủy giao dịch."
         if self.ho_id and self.ngay_phat_sinh and self.ky_da_chot():
             loi["ngay_phat_sinh"] = (
-                f"Quý {self.quy}/{self.nam} đã chốt. Chủ hộ cần mở lại kỳ trước khi thay đổi (UC14)."
+                f"Quý {self.quy}/{self.nam} đã chốt (hoặc quý sau đã chốt). Chủ hộ cần mở lại kỳ trước khi thay đổi."
             )
         if loi:
             raise ValidationError(loi)
 
     def ky_da_chot(self):
+        """Quý bị khóa khi đã chốt, hoặc khi một quý sau trong năm đã chốt mà quý này không được mở lại.
+
+        Vế sau cần thiết vì mức trừ 01 tỷ và doanh thu lũy kế của quý sau phụ thuộc quý trước.
+        """
         from thue.models import KyThue
 
-        return KyThue.objects.filter(
-            ho_id=self.ho_id, nam=self.nam, quy=self.quy, trang_thai=KyThue.TrangThai.DA_CHOT
-        ).exists()
+        ky = dict(
+            KyThue.objects.filter(ho_id=self.ho_id, nam=self.nam, quy__gte=self.quy).values_list("quy", "trang_thai")
+        )
+        if self.quy in ky and ky[self.quy] in (KyThue.TrangThai.DA_CHOT, KyThue.TrangThai.MO_LAI):
+            return ky[self.quy] == KyThue.TrangThai.DA_CHOT
+        return KyThue.TrangThai.DA_CHOT in ky.values()
