@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}{% if pk %}Sửa giao dịch{% else %}Ghi doanh thu{% endif %}{% endblock %}
+{% block content %}<div class="mx-auto" style="max-width:760px"><h1 class="h3 mb-3">{% if pk %}Sửa giao dịch{% else %}Ghi nhận doanh thu{% endif %}</h1>
+<form method="post" class="card card-body" novalidate>{% csrf_token %}
+{% for e in form.non_field_errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+<div class="o-tien-lon">{% include "_field.html" with f=form.so_tien %}</div>
+<div class="row gx-3"><div class="col-12 col-md-4">{% include "_field.html" with f=form.ngay_phat_sinh %}</div><div class="col-12 col-md-4">{% include "_field.html" with f=form.nganh %}</div><div class="col-12 col-md-4">{% include "_field.html" with f=form.dia_diem %}</div></div>
+<fieldset class="mb-3"><legend class="form-label">{{ form.kenh_ban.label }} <span class="text-danger">*</span></legend>
+<div class="chon-kenh">{% for ma, ten in form.kenh_ban.field.choices %}<div><input class="visually-hidden" type="radio" name="{{ form.kenh_ban.html_name }}" id="kenh-{{ ma }}" value="{{ ma }}"{% if form.kenh_ban.value == ma %} checked{% endif %}><label for="kenh-{{ ma }}">{{ ten }}</label></div>{% endfor %}</div>
+{% for e in form.kenh_ban.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</fieldset>
+<div class="row gx-3"><div class="col-12 col-md-6">{% include "_field.html" with f=form.thue_gtgt_san_khau_tru %}</div><div class="col-12 col-md-6">{% include "_field.html" with f=form.thue_tncn_san_khau_tru %}</div></div>
+<details class="mb-3"{% if pk or form.errors %} open{% endif %}><summary class="mb-3">Hóa đơn và diễn giải (không bắt buộc)</summary>
+<div class="row gx-3"><div class="col-6">{% include "_field.html" with f=form.ky_hieu_hoa_don %}</div><div class="col-6">{% include "_field.html" with f=form.so_hoa_don %}</div></div>{% include "_field.html" with f=form.xac_nhan_trung %}{% include "_field.html" with f=form.dien_giai %}</details>
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary">Lưu</button>{% if not pk %}<button class="btn btn-outline-primary" name="tiep" value="1">Lưu và ghi tiếp</button>{% endif %}<a class="btn btn-link" href="{% url 'giao-dich' %}">Quay lại</a></div></form></div>{% endblock %}

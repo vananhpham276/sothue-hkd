@@ -1,52 +1,67 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load hienthi %}
 {% block title %}Trang chủ{% endblock %}
 {% block content %}
 {% if user.la_quan_tri %}
-  <h1 class="h3">Xin chào, quản trị viên</h1>
-  <p>Quản lý tài khoản chủ hộ và bảng tham số thuế trong <a href="{% url 'admin:index' %}">trang quản trị</a>.</p>
+<h1 class="h3 mb-1">Xin chào, quản trị viên</h1><p class="text-muted">Quản lý tài khoản chủ hộ và các tham số thuế dùng chung.</p>
+<div class="row g-3">
+<div class="col-12 col-md-4"><a class="card card-body the-quy" href="{% url 'chu-ho' %}"><i class="bi bi-people fs-4" aria-hidden="true"></i><strong class="mt-2">Tài khoản chủ hộ</strong><span class="text-muted small">Cấp, khóa, mở khóa tài khoản</span></a></div>
+<div class="col-12 col-md-4"><a class="card card-body the-quy" href="{% url 'tham-so' %}"><i class="bi bi-sliders fs-4" aria-hidden="true"></i><strong class="mt-2">Tham số thuế</strong><span class="text-muted small">Thêm phiên bản khi quy định thay đổi</span></a></div>
+<div class="col-12 col-md-4"><a class="card card-body the-quy" href="{% url 'admin:thamso_ngaynghi_changelist' %}"><i class="bi bi-calendar-event fs-4" aria-hidden="true"></i><strong class="mt-2">Ngày nghỉ lễ</strong><span class="text-muted small">Dùng để dời hạn nộp thuế</span></a></div>
+</div>
 {% elif not ho %}
-  <h1 class="h3">Chưa có hồ sơ hộ kinh doanh</h1>
-  <p class="text-muted">Chủ hộ cần thiết lập hồ sơ hộ (thông tin, ngành nghề, địa điểm) trước khi ghi nhận doanh thu.</p>
+<div class="card card-body align-items-start"><h1 class="h3">Chưa có hồ sơ hộ kinh doanh</h1>
+<p>Thiết lập thông tin hộ, ngành nghề và địa điểm trước khi ghi nhận doanh thu.</p><a class="btn btn-primary" href="{% url 'ho-so' %}">Thiết lập hồ sơ hộ</a></div>
 {% else %}
-  <h1 class="h3 mb-1">{{ ho.ten }}</h1>
-  <p class="text-muted">MST {{ ho.ma_so_thue }} · {{ ho.dia_chi_tru_so }}</p>
-
-  <div class="row g-3">
-    <div class="col-12 col-lg-8">
-      <div class="card h-100">
-        <div class="card-body">
-          <h2 class="h6 text-muted">Doanh thu lũy kế năm {{ nam }}</h2>
-          <p class="display-6 mb-3 so-tien">{{ luy_ke|floatformat:"0g" }} đ</p>
-          {% if phan_tram is not None %}
-          <div class="progress" role="progressbar" aria-label="Doanh thu so với ngưỡng 03 tỷ"
-               aria-valuenow="{{ phan_tram }}" aria-valuemin="0" aria-valuemax="100" style="height: 1.25rem">
-            <div class="progress-bar {% if luy_ke > nguong_3 %}bg-danger{% elif luy_ke > nguong_1 %}bg-warning{% endif %}"
-                 style="width: {{ phan_tram }}%">{{ phan_tram }}%</div>
-          </div>
-          <p class="small text-muted mt-2 mb-0">
-            Ngưỡng chịu thuế {{ nguong_1|floatformat:"0g" }} đ · Giới hạn Nhóm 2 {{ nguong_3|floatformat:"0g" }} đ
-          </p>
-          {% else %}
-          <p class="text-warning small">Chưa có tham số ngưỡng doanh thu. Đề nghị quản trị viên chạy khởi tạo dữ liệu.</p>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-    <div class="col-12 col-lg-4">
-      <div class="card h-100">
-        <div class="card-body">
-          <h2 class="h6 text-muted">Thông báo chưa đọc</h2>
-          {% for tb in thong_bao %}
-            <div class="border-start border-3 border-warning ps-2 mb-2">
-              <div class="fw-semibold">{{ tb.tieu_de }}</div>
-              {% if tb.han %}<div class="small text-muted">Hạn: {{ tb.han|date:"d/m/Y" }}</div>{% endif %}
-            </div>
-          {% empty %}
-            <p class="text-muted small mb-0">Không có thông báo mới.</p>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-  </div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-1">{{ ho.ten }}</h1><div class="text-muted small">MST {{ ho.ma_so_thue }} · {{ ho.dia_chi_tru_so }}</div></div>
+  <a class="btn btn-primary d-none d-lg-inline-block" href="{% url 'ghi-doanh-thu' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ghi doanh thu</a>
+</div>
+{% if viec %}<div class="d-grid gap-2 mb-3">
+{% for v in viec %}
+<a class="viec{% if v.tre > 0 %} tre{% endif %}" href="{% if v.loai == 'nop' %}{% url 'nop-thue' %}?ky={{ v.ky.pk }}{% elif v.loai == 'chot' %}{% url 'quy' v.nam v.quy %}{% else %}{% url 'phuong-phap' v.nam %}{% endif %}">
+  <i class="bi bi-{% if v.tre > 0 %}exclamation-circle{% else %}clock{% endif %}" aria-hidden="true"></i>
+  <span class="flex-grow-1">{% if v.loai == 'phuong_phap' %}<strong>Chưa chọn phương pháp tính thuế năm {{ v.nam }}</strong>
+    {% else %}<strong>Quý {{ v.quy }}/{{ v.nam }} {% if v.loai == 'nop' %}còn phải nộp <span class="so-tien">{{ v.con_lai|tien }} đ</span>{% else %}cần tính và chốt{% endif %}</strong>
+    <span class="d-block small">{% if v.tre > 0 %}Quá hạn {{ v.tre }} ngày{% elif v.con_ngay == 0 %}Hạn hôm nay{% else %}Còn {{ v.con_ngay }} ngày{% endif %} (hạn {{ v.han|date:"d/m/Y" }})</span>{% endif %}</span>
+  <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+{% endfor %}</div>{% endif %}
+<div class="row g-3">
+{% if not bi_gioi_han %}
+<div class="col-12 col-lg-7"><div class="card card-body h-100">
+  <h2 class="h6">Doanh thu lũy kế năm {{ nam }}</h2>
+  <p class="so-lon so-tien mb-3">{{ luy_ke|tien }} đ</p>
+  {% if phan_tram is not None %}
+  <div class="nguong mt-auto" role="progressbar" aria-label="Doanh thu so với giới hạn Nhóm 2" aria-valuenow="{{ phan_tram }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="day" style="width:{{ phan_tram }}%{% if luy_ke > nguong_3 %};background:var(--do){% endif %}"></div>{% if moc_1 %}<div class="moc" style="left:{{ moc_1 }}%"></div>{% endif %}</div>
+  <div class="nguong-chu">{% if moc_1 %}<span style="left:{{ moc_1 }}%;transform:translateX(-50%)">{{ nguong_1|gon }}: chịu thuế</span>{% endif %}<span style="right:0">{{ nguong_3|gon }}: hết Nhóm 2</span></div>
+  <p class="small text-muted mb-0 mt-1">{% if luy_ke > nguong_3 %}Đã vượt giới hạn Nhóm 2.{% elif luy_ke > nguong_1 %}Đã vượt ngưỡng chịu thuế, còn {{ con_den_3|tien }} đ đến giới hạn Nhóm 2.{% else %}Chưa vượt ngưỡng chịu thuế, còn {{ con_den_1|tien }} đ.{% endif %}</p>
+  {% else %}<p class="text-danger small mb-0">Chưa có tham số ngưỡng doanh thu. Đề nghị quản trị viên khởi tạo dữ liệu.</p>{% endif %}
+</div></div>
+{% if thue %}<div class="col-12 col-lg-5"><div class="card card-body h-100 the-xanh">
+  <h2 class="h6">Thuế còn phải nộp năm {{ nam }}</h2>
+  <p class="so-lon so-tien mb-3">{{ thue.con_lai|tien }} đ</p>
+  <dl class="so-tien mt-auto"><dt>Đã xác định</dt><dd>{{ thue.phai_nop|tien }} đ</dd><dt>Đã nộp</dt><dd>{{ thue.da_nop|tien }} đ</dd></dl>
+  <div class="mt-3"><a class="btn btn-sm" href="{% url 'nop-thue' %}">Ghi nhận nộp thuế</a></div>
+</div></div>{% endif %}
+{% for q in cac_quy %}<div class="col-6 col-lg-3">
+  {% if user.la_chu_ho and not q.chua_den %}<a class="card card-body the-quy" href="{% url 'quy' nam q.quy %}">{% else %}<div class="card card-body the-quy">{% endif %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-1"><strong>Quý {{ q.quy }}</strong><span class="nhan nhan-{{ q.kieu }}">{{ q.nhan }}</span></div>
+  <div class="h5 so-tien mt-3 mb-1">{% if q.kq %}{{ q.phai_nop|tien }} đ{% else %}–{% endif %}</div><div class="small text-muted">Hạn {{ q.han|date:"d/m/Y" }}</div>
+  {% if user.la_chu_ho and not q.chua_den %}</a>{% else %}</div>{% endif %}</div>{% endfor %}
+<div class="col-12 col-lg-5"><div class="card card-body h-100">
+  <h2 class="h6 mb-3">Doanh thu theo tháng</h2>
+  <div class="cot-thang mt-auto">{% for t in thang %}<div title="Tháng {{ t.so }}: {{ t.tong|tien }} đ"><div class="ray" role="img" aria-label="Tháng {{ t.so }}: {{ t.tong|tien }} đồng"><span style="height:{{ t.cao }}%"></span></div>T{{ t.so }}</div>{% endfor %}</div>
+  {% if thang_cao_nhat %}<p class="small text-muted mb-0 mt-2">Cao nhất: tháng {{ thang_cao_nhat.so }}, {{ thang_cao_nhat.tong|tien }} đ</p>{% endif %}
+</div></div>
+{% endif %}
+<div class="col-12 {% if not bi_gioi_han %}col-lg-7{% endif %}"><div class="card card-body h-100">
+  <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h6 mb-0">Giao dịch gần đây</h2><a class="small" href="{% url 'giao-dich' %}">Xem tất cả</a></div>
+  {% for g in gan_day %}<div class="dong"><div>{{ g.dien_giai|default:g.nganh.ten_nganh }}<div class="small text-muted">{{ g.ngay_phat_sinh|date:"d/m/Y" }} · {{ g.dia_diem.ten }}</div></div><strong class="so-tien text-nowrap">{{ g.so_tien|tien }} đ</strong></div>{% empty %}<p class="text-muted mb-0">Chưa có giao dịch. <a href="{% url 'ghi-doanh-thu' %}">Ghi doanh thu đầu tiên</a></p>{% endfor %}
+</div></div>
+{% if thong_bao %}<div class="col-12"><div class="card card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h6 mb-0">Thông báo chưa đọc</h2><a class="small" href="{% url 'thong-bao' %}">Xem tất cả</a></div>
+  {% for tb in thong_bao %}<div class="dong"><span>{{ tb.tieu_de }}</span>{% if tb.han %}<span class="small text-muted text-nowrap">Hạn {{ tb.han|date:"d/m/Y" }}</span>{% endif %}</div>{% endfor %}
+</div></div>{% endif %}
+</div>
 {% endif %}
 {% endblock %}

@@ -25,13 +25,20 @@ Sinh viên: Phạm Thị Vân Anh (202490098) · GVHD: ThS. Phạm Thị Phươn
 3. Tạo CSDL, nạp tham số thuế, tạo tài khoản quản trị:
 
    ```powershell
-   python manage.py makemigrations accounts hokd thamso doanhthu thue nhatky
    python manage.py migrate
    python manage.py khoi_tao_du_lieu
    python manage.py createsuperuser
    ```
 
-4. Chạy thử và kiểm thử:
+4. Tùy chọn, tạo dữ liệu trình diễn (hai hộ giả lập, 448 giao dịch năm 2026):
+
+   ```powershell
+   python manage.py tao_du_lieu_demo
+   ```
+
+   Lệnh chỉ chạy khi `DEBUG` bật. Tài khoản `demo_quantri`, `demo_taphoa`, `demo_quanan`, `demo_ghiso`; mật khẩu ở hằng `MAT_KHAU` trong `accounts/management/commands/tao_du_lieu_demo.py`. Thêm `--lam-lai` để tạo lại từ đầu.
+
+5. Chạy thử và kiểm thử:
 
    ```powershell
    python manage.py runserver
@@ -39,6 +46,18 @@ Sinh viên: Phạm Thị Vân Anh (202490098) · GVHD: ThS. Phạm Thị Phươn
    ```
 
    Mở http://127.0.0.1:8000 · Trang quản trị: http://127.0.0.1:8000/quan-tri/
+
+## Nhắc hạn hằng ngày
+
+Đặt lịch chạy mỗi ngày một lần bằng Windows Task Scheduler hoặc cron:
+
+```powershell
+python manage.py nhac_han
+```
+
+Thêm `--ngay YYYY-MM-DD` để thử với một ngày khác.
+
+Tài liệu: [hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md), [báo cáo Project 3](docs/BAO_CAO_PROJECT_3.docx).
 
 ## Cấu trúc
 
@@ -63,7 +82,7 @@ Sinh viên: Phạm Thị Vân Anh (202490098) · GVHD: ThS. Phạm Thị Phươn
 ## Tiến độ
 
 - [x] Tuần 1: khung dự án, models, tham số Bảng A.5, admin, trang chủ
-- [ ] Tuần 2: module tính thuế `thue/engine.py` + unit test (ví dụ A.4)
-- [ ] Tuần 3: đăng nhập theo vai trò, hồ sơ hộ, ủy quyền, ghi nhận doanh thu, nhật ký
-- [ ] Tuần 4: nghĩa vụ quý (Mẫu 01/CNKD), chốt/mở kỳ, nộp thuế, sổ S2a-HKD, nhắc hạn, báo cáo
-- [ ] Tuần 5: dữ liệu demo, kiểm thử chấp nhận, hướng dẫn sử dụng
+- [x] Tuần 2: module tính thuế `thue/engine.py` + unit test (ví dụ A.4)
+- [x] Tuần 3: đăng nhập theo vai trò, hồ sơ hộ, ủy quyền, ghi nhận doanh thu, nhật ký
+- [x] Tuần 4: nghĩa vụ quý (Mẫu 01/CNKD), chốt/mở kỳ, nộp thuế, sổ S2a-HKD, nhắc hạn, báo cáo
+- [x] Tuần 5: dữ liệu demo, kiểm thử chấp nhận, hướng dẫn sử dụng

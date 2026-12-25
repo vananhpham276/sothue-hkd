@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Không có quyền{% endblock %}
+{% block content %}<h1 class="h3">Không có quyền truy cập</h1><p>{{ exception|default:"Vai trò của bạn không được dùng chức năng này." }}</p><a href="{% url 'trang-chu' %}">Về trang chủ</a>{% endblock %}

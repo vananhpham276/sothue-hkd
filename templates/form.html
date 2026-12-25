@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ tieu_de }}{% endblock %}
+{% block content %}
+<div class="row"><div class="col-12 col-lg-7">
+<h1 class="h3 mb-3">{{ tieu_de }}</h1>
+<form method="post" class="card card-body" novalidate>{% csrf_token %}{% include "_form.html" %}
+<div><button class="btn btn-primary">Lưu</button>{% if quay_lai %} <a class="btn btn-link" href="{% url quay_lai %}">Quay lại</a>{% endif %}</div></form>
+</div></div>
+{% endblock %}
